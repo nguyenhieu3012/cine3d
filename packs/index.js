@@ -17,7 +17,9 @@ import { buildBar } from './goat/bar.js';
 import { buildCourt } from './goat/court.js';
 import { buildPress } from './goat/press.js';
 import { makeRon, makeLeo } from './goat/fans.js';
+import { SIM_PACK } from './sim/index.js';
 export const PACKS = {
   trada: { tone: 'agx', outline: { color: '#150f28', t: 0.009 }, defaultSet: 'stall', defaultCast: ['teo', 'bip'], sets: { stall: buildStall, street: buildStreet, market: buildMarket, gate: buildGate, zombie: buildZombieWorld, gta: buildGtaWorld }, chars: { ...ZOMBIE_CHARS, ...GTA_CHARS, ...SHOP_CHARS, ...SEA_CHARS, ...GA_CHARS, ...P3B_CHARS, chip: makeChip, teo: makeTeo, bip: makeBip, ba: makeBa, me: makeMe, khach: makeKhach } },
   goat: { tone: 'agx', outline: { color: '#140e24', t: 0.008 }, defaultSet: 'bar', defaultCast: ['ron', 'leo'], sets: { bar: buildBar, court: buildCourt, press: buildPress }, chars: { ron: makeRon, leo: makeLeo } },
+  sim: SIM_PACK,
 };

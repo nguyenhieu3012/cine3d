@@ -80,7 +80,7 @@ const GRADE = {
     }`,
 };
 
-export function createStage({ W = 1080, H = 1920, ss = 1, tone = 'agx', exposure = 1, look2 = null, lazyEnv = false } = {}) {
+export function createStage({ W = 1080, H = 1920, ss = 1, tone = 'agx', exposure = 1, look2 = null, lazyEnv = false, msaa = 4 } = {}) {
   // look2 (see core/look2.js): null / false = the old chain, untouched. An object = its knobs over LOOK2.
   const L2 = look2 ? { ...LOOK2, ...(typeof look2 === 'object' ? look2 : {}) } : null;
   if (L2) { if (!ss) ss = L2.ss; if (L2.tone) tone = L2.tone; }
@@ -108,7 +108,7 @@ export function createStage({ W = 1080, H = 1920, ss = 1, tone = 'agx', exposure
   const maxS = Math.max(1, renderer.capabilities.maxSamples || 1);
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType }));
   composer.setPixelRatio(1); composer.setSize(w, h);
-  const scenePass = new ScenePass(scene, camera, w, h, L2 ? Math.min(L2.msaa, maxS) : Math.min(4, maxS)); composer.addPass(scenePass);
+  const scenePass = new ScenePass(scene, camera, w, h, L2 ? Math.min(L2.msaa, maxS) : Math.min(msaa, maxS)); composer.addPass(scenePass);
   const l2pass = L2 ? new Look2Pass(L2, scenePass, W, H, w, h, maxS) : null; if (l2pass) composer.addPass(l2pass);
   const dof = new ShaderPass(L2 ? DOF2(L2.dofTaps, L2.bokeh) : DOF); dof.uniforms.tDepth.value = scenePass.rt.depthTexture; dof.uniforms.res.value.set(w, h); composer.addPass(dof);
   const bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.55, 0.7, 0.9);

@@ -19,7 +19,7 @@ film.width = W; film.height = H;
 const look2 = q.get('look2') != null ? q.get('look2') !== '0' : !!ep.look2, l2 = look2 ? { ...(typeof ep.look2 === 'object' ? ep.look2 : {}) } : null;
 if (l2) { for (const [k, v] of q) if (k.startsWith('l2_')) l2[k.slice(3)] = isNaN(Number(v)) ? v : Number(v); if (q.get('tone')) l2.tone = q.get('tone'); }
 const noWarm = q.get('nowarm') === '1';
-const pack = PACKS[ep.pack], stage = createStage({ W, H, ss: Number(q.get('ss') || ep.ss || (look2 ? 0 : 1)), tone: q.get('tone') || pack.tone || 'agx', look2: l2, lazyEnv: noWarm });
+const pack = PACKS[ep.pack], stage = createStage({ W, H, ss: Number(q.get('ss') || ep.ss || (look2 ? 0 : 1)), tone: q.get('tone') || pack.tone || 'agx', look2: l2, lazyEnv: noWarm, msaa: ep.msaa ?? 4 });
 const setName = ep.set || pack.defaultSet;
 if (ep.pack === 'trada' && setName === 'stall' && ep.setOpts?.plus) await import('./packs/trada/stall_plus_preload.js');
 const set = pack.sets[setName](stage.scene, ep.setOpts || {});
