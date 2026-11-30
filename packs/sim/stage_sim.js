@@ -5,6 +5,32 @@
 import * as THREE from 'three';
 import { getMedia } from '../../core/media.js';
 import { clamp, lerp, smooth, easeOut, easeInOut } from '../../core/util.js';
+import { buildSimCubeRig } from './cube_rig.js';
+import { SIM_MODULES } from './sims_lib.js';
+
+// Smooth keyframe interpolation for declarative 100% code-driven 3D scenes
+// keyframes: [{ t, yaw, pitch, zoom, xOff, yOff, explode, dust, sunHeat, load, ... }]
+function evalKeyframes(kfs, t) {
+  if (!kfs || !kfs.length) return {};
+  if (t <= kfs[0].t) return { ...kfs[0] };
+  if (t >= kfs[kfs.length - 1].t) return { ...kfs[kfs.length - 1] };
+  let a = kfs[0], b = kfs[kfs.length - 1];
+  for (let i = 0; i < kfs.length - 1; i++) {
+    if (t >= kfs[i].t && t <= kfs[i + 1].t) { a = kfs[i]; b = kfs[i + 1]; break; }
+  }
+  const u = easeInOut(clamp((t - a.t) / Math.max(0.001, b.t - a.t)));
+  const out = {};
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const k of keys) {
+    if (k === 't') continue;
+    const va = a[k], vb = b[k];
+    if (typeof va === 'number' && typeof vb === 'number') out[k] = lerp(va, vb, u);
+    else if (typeof va === 'number') out[k] = va;
+    else if (typeof vb === 'number') out[k] = vb;
+    else out[k] = vb ?? va;
+  }
+  return out;
+}
 
 const PLANE_W = 3.32;
 const PLANE_H = PLANE_W * (1200 / 896); // 4.4464 world units (~1042 x 1396 px at dist=10, f=58.9mm)
@@ -204,8 +230,35 @@ export function buildSimStage(scene, opts = {}) {
   studioGlow.material.opacity = 0.42;
   group.add(studioGlow);
 
-  // Build scene containers from opts.scenes
+  // Build scene containers from opts.scenes + optional continuous 3D procedural rig (opts.sim)
   const sceneDefs = opts.scenes || [];
+  const has3d = Boolean(opts.sim || sceneDefs.some((d) => d.sim));
+
+  // Crisp 3-point Octane-style dark-luxury studio lighting ONLY when 3D procedural rigs are active
+  if (has3d) {
+    const hemi = new THREE.HemisphereLight('#bae6fd', '#0b1930', 1.15);
+    const keyL = new THREE.DirectionalLight('#ffffff', 1.85);
+    keyL.position.set(3.8, 6.2, 5.4);
+    const rimCyan = new THREE.PointLight('#38bdf8', 5.2, 16, 1.4);
+    rimCyan.position.set(-3.4, 2.4, -2.6);
+    const rimGold = new THREE.PointLight('#facc15', 3.4, 14, 1.5);
+    rimGold.position.set(3.2, -1.6, 3.4);
+    const fillL = new THREE.DirectionalLight('#7dd3fc', 0.65);
+    fillL.position.set(-4.0, 1.5, 4.0);
+    group.add(hemi, keyL, rimCyan, rimGold, fillL);
+  }
+
+  // Optional single continuous 3D simulation world across the entire episode (smooth 70/20/10 camera + explode!)
+  let continuous3d = null;
+  if (opts.sim && SIM_MODULES[opts.sim]) {
+    const cGroup = new THREE.Group();
+    group.add(cGroup);
+    const rig = buildSimCubeRig(opts.cubeOpts || { human: true, clamps: true, glass: true });
+    cGroup.add(rig.root);
+    const simMod = SIM_MODULES[opts.sim](rig.content, rig.size, opts.simOpts || {});
+    continuous3d = { group: cGroup, rig, simMod, keyframes: opts.keyframes || [] };
+  }
+
   const built = [];
 
   for (const def of sceneDefs) {
@@ -213,6 +266,16 @@ export function buildSimStage(scene, opts = {}) {
     sg.visible = false;
     group.add(sg);
 
+    // Branch A: 100% Procedural 3D Simulation Scene (Three.js + GLSL — zero Veo/Flow/plates!)
+    if (def.sim && SIM_MODULES[def.sim]) {
+      const rig = buildSimCubeRig(def.cubeOpts || opts.cubeOpts || { human: true, clamps: true, glass: true });
+      sg.add(rig.root);
+      const simMod = SIM_MODULES[def.sim](rig.content, rig.size, def.simOpts || {});
+      built.push({ def, sg, mode: '3d', rig, simMod });
+      continue;
+    }
+
+    // Branch B: Backward-compatible Plate + Live HDR 3D Volumetric FX Scene (e.g. sim_ep01_tsunami.js)
     const tex = makePlateTexture(def.src);
     const uniforms = {
       uMap: { value: tex },
@@ -410,8 +473,28 @@ export function buildSimStage(scene, opts = {}) {
     const baseCx = opts.cxWorld ?? -0.16; // optical center shifted slightly left so right mobile UI stays 100% clear
     const baseCy = opts.cyWorld ?? 0.20;
 
+    // 1. Update continuous single-rig 3D procedural simulation world (if configured via opts.sim)
+    if (continuous3d) {
+      const { group: cGroup, rig, simMod, keyframes } = continuous3d;
+      const kf = evalKeyframes(keyframes, t);
+      const yaw = kf.yaw ?? (-0.54 + Math.sin(t * 0.25) * 0.14);
+      const pitch = kf.pitch ?? 0.34;
+      const zoom = kf.zoom ?? 0.88;
+      const floatY = Math.sin(t * 1.15) * 0.028;
+      cGroup.position.set(
+        baseCx + (kf.xOff ?? 0),
+        baseCy + (kf.yOff ?? -0.04) + floatY,
+        kf.zOff ?? 0
+      );
+      cGroup.rotation.set(pitch, yaw, kf.roll ?? 0);
+      cGroup.scale.setScalar(zoom);
+      rig.setExplode(kf.explode ?? 0);
+      simMod.update(t, kf);
+    }
+
     for (let idx = 0; idx < built.length; idx++) {
-      const { def, sg, uniforms, fx } = built[idx];
+      const entry = built[idx];
+      const { def, sg } = entry;
       const t0 = def.t0, t1 = def.t1;
       const inA = idx === 0 ? smooth(clamp(t / 0.25)) : smooth(clamp((t - (t0 - transDur * 0.5)) / transDur));
       const outA = idx === built.length - 1 ? 1.0 : smooth(clamp((t1 + transDur * 0.5 - t) / transDur));
@@ -423,6 +506,27 @@ export function buildSimStage(scene, opts = {}) {
       const dur = Math.max(0.1, t1 - t0);
       const u = clamp((t - t0) / dur);
       const localT = t - t0;
+
+      // Branch A: 100% Procedural 3D Simulation Scene
+      if (entry.mode === '3d') {
+        const kf = def.keyframes ? evalKeyframes(def.keyframes, localT) : (def.params || {});
+        const framing = kf.framing || def.framing || 'cube';
+        const baseZoom = framing === 'pov' ? 1.32 : framing === 'explode' ? 1.04 : 0.88;
+        const basePitch = framing === 'pov' ? 0.16 : 0.34;
+        const yaw = kf.yaw ?? lerp(def.yaw0 ?? -0.62, def.yaw1 ?? -0.34, u);
+        const pitch = kf.pitch ?? basePitch;
+        const zoom = (kf.zoom ?? baseZoom) * lerp(0.86, 1.0, inA) * lerp(1.0, 0.90, 1 - outA);
+        const floatY = Math.sin(t * 1.15 + idx * 1.7) * 0.025;
+        sg.position.set(baseCx + (kf.xOff ?? def.xOff ?? 0), baseCy + (kf.yOff ?? def.yOff ?? -0.04) + floatY, kf.zOff ?? 0);
+        sg.rotation.set(pitch, yaw, kf.roll ?? 0);
+        sg.scale.setScalar(zoom);
+        entry.rig.setExplode(kf.explode ?? (framing === 'explode' ? 0.85 : 0));
+        entry.simMod.update(t, kf);
+        continue;
+      }
+
+      // Branch B: Backward-compatible Plate + Live HDR 3D Volumetric FX Scene
+      const { uniforms, fx } = entry;
 
       // Spatial transition motion (motivated dive / pull-back / tilt / zoom-through instead of static crossfade)
       let dx = 0, dy = 0, dz = 0, rx = 0, ry = 0, rz = 0;

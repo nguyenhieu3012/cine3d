@@ -59,7 +59,15 @@ function evalClock(clockSegs, t) {
   return `T+${String(m).padStart(2, '0')}:${String(s2).padStart(2, '0')}`;
 }
 
-// 1. TOP MISSION BAR + PRIMARY EDUCATION TELEMETRY CARD (Safe-Zone: y = 192..364, x = 36..894)
+function isFbPreset(o) {
+  if (o?.preset === 'fb') return true;
+  if (typeof location !== 'undefined') {
+    return new URLSearchParams(location.search).get('preset') === 'fb';
+  }
+  return false;
+}
+
+// 1. TOP MISSION BAR + PRIMARY EDUCATION TELEMETRY CARD (Safe-Zone: y = 192..372, x = 36..894)
 export function simHud(ctx, o, t) {
   const CW = ctx.canvas.width || 1080, CH = ctx.canvas.height || 1920;
   const wide = CW > CH;
@@ -82,10 +90,34 @@ export function simHud(ctx, o, t) {
   ctx.save();
   ctx.globalAlpha = inA;
 
+  // Facebook Mute-First Top Hook Banner (?preset=fb only — zero impact on YT Shorts / TikTok!)
+  if (!wide && isFbPreset(o) && o.fbHook) {
+    const hookEnd = o.fbHookEnd ?? 6.0;
+    const hookA = o.fbHookAlways ? 1.0 : smooth(clamp((hookEnd - t) / 0.35));
+    if (hookA > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = inA * hookA;
+      const hbY = 118, hbH = 60;
+      drawGlassBox(ctx, x0, hbY, cardW, hbH, 18, {
+        fill: 'rgba(18,12,4,0.94)',
+        border: '#facc15',
+        lw: 2.2,
+        shadow: 18,
+      });
+      const hSz = fitFont(ctx, o.fbHook, cardW - 44, 28, 900, 19, DISP);
+      ctx.font = `900 ${hSz}px ${DISP}`;
+      ctx.fillStyle = '#fef08a';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(o.fbHook, x0 + cardW / 2, hbY + hbH / 2 + 1);
+      ctx.restore();
+    }
+  }
+
   // --- Row A: Compact Brand Pill + 6-Step Visual Progress Chain + Mission Clock (y = 192..238) ---
   const barH = 44;
   // Brand pill (left)
-  const brandTxt = o.brand || 'PHÒNG MÔ PHỎNG · TẬP 01';
+  const brandTxt = o.brand || 'PHÒNG MÔ PHỎNG 3D';
   ctx.font = `800 20px ${UI}`;
   const brandW = Math.min(370, ctx.measureText(brandTxt).width + 54);
   drawGlassBox(ctx, x0, topY, brandW, barH, 22, {
@@ -532,6 +564,106 @@ export function simCallouts(ctx, o, t) {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('≈ 800 KM/H', clamp(jx - 98, 44, 710) + 84, jy + 40);
+    } else if (item.kind === 'gauge') {
+      // Live animated Telemetry Gauge / Cost / Wattage Meter (strictly Safe-Zone compliant)
+      const w = item.w ?? 356, h = 104;
+      const gx = clamp(item.x ?? 534, 36, 894 - w);
+      const gy = (item.y ?? 1252) + (1 - kIn) * 16;
+      const u = easeOut(clamp((t - item.t0 - 0.15) / Math.max(0.2, (item.ramp ?? (item.t1 - item.t0) * 0.65))));
+      const val = lerp(item.v0 ?? 450, item.v1 ?? 1450, u);
+      const frac = clamp(lerp(item.f0 ?? 0.25, item.f1 ?? 0.95, u), 0.05, 1.0);
+      const barCol = frac > 0.72 ? '#fb7185' : frac > 0.45 ? '#fbbf24' : '#34d399';
+      drawGlassBox(ctx, gx, gy, w, h, 18, {
+        fill: 'rgba(6,16,32,0.92)',
+        border: barCol,
+        lw: 1.8,
+        shadow: 18,
+      });
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.font = `800 18px ${UI}`;
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(item.label || 'CÔNG SUẤT TIÊU THỤ', gx + 18, gy + 28);
+      ctx.textAlign = 'right';
+      ctx.font = `900 24px ${DISP}`;
+      ctx.fillStyle = barCol;
+      const valTxt = `${Math.round(val).toLocaleString('vi-VN')} ${item.unit || 'W'}`;
+      ctx.fillText(valTxt, gx + w - 18, gy + 28);
+
+      // Bar track + glowing fill
+      const bx = gx + 18, by = gy + 54, bw = w - 36, bh = 28;
+      ctx.fillStyle = 'rgba(30,41,59,0.85)';
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 14); ctx.fill();
+      ctx.fillStyle = barCol;
+      ctx.shadowColor = barCol; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.roundRect(bx, by, Math.max(24, bw * frac), bh, 14); ctx.fill();
+      ctx.shadowBlur = 0;
+    } else if (item.kind === 'pointer') {
+      // Precision 3D-to-2D Laser Pointer Callout (target dot + clean elbow line + pill)
+      const acc = ACCENTS[item.theme || 'amber'] || ACCENTS.amber;
+      const tx = item.tx ?? 460, ty = item.ty ?? 780;
+      const lx = item.x ?? 220, ly = item.y ?? 580;
+      ctx.strokeStyle = acc.main;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(lx, ly);
+      ctx.stroke();
+
+      // Pulsing target reticle dot
+      ctx.save();
+      ctx.fillStyle = acc.main;
+      ctx.shadowColor = acc.main;
+      ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.arc(tx, ty, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(tx, ty, 13 + Math.sin(t * 8) * 2.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      ctx.font = `800 ${item.size ?? 20}px ${UI}`;
+      const tw = ctx.measureText(item.text).width;
+      const pw = tw + 34, ph = (item.size ?? 20) + 22;
+      const px = clamp(lx - pw / 2, 28, 894 - pw);
+      const py = ly - ph / 2;
+      drawGlassBox(ctx, px, py, pw, ph, ph / 2, {
+        fill: acc.bg,
+        border: acc.main,
+        lw: 1.8,
+        shadow: 16,
+      });
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(item.text, px + pw / 2, py + ph / 2 + 1);
+    } else if (item.kind === 'vs') {
+      // Side-by-side comparison badge inside Safe-Zone (e.g. LỌC SẠCH vs LỌC BẨN)
+      const w = item.w ?? 820, h = 72;
+      const vx = clamp(item.x ?? 55, 36, 894 - w);
+      const vy = (item.y ?? 1292) + (1 - kIn) * 14;
+      const half = (w - 16) / 2;
+      drawGlassBox(ctx, vx, vy, half, h, 18, {
+        fill: 'rgba(6,28,32,0.92)',
+        border: '#34d399',
+        lw: 1.8,
+        shadow: 14,
+      });
+      drawGlassBox(ctx, vx + half + 16, vy, half, h, 18, {
+        fill: 'rgba(36,12,18,0.92)',
+        border: '#fb7185',
+        lw: 1.8,
+        shadow: 14,
+      });
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const szL = fitFont(ctx, item.left || 'SẠCH · 450W', half - 24, 24, 900, 17, UI);
+      ctx.font = `900 ${szL}px ${UI}`;
+      ctx.fillStyle = '#a7f3d0';
+      ctx.fillText(item.left || 'SẠCH · 450W', vx + half / 2, vy + h / 2 + 1);
+      const szR = fitFont(ctx, item.right || 'BẨN · 1.450W', half - 24, 24, 900, 17, UI);
+      ctx.font = `900 ${szR}px ${UI}`;
+      ctx.fillStyle = '#fecdd3';
+      ctx.fillText(item.right || 'BẨN · 1.450W', vx + half + 16 + half / 2, vy + h / 2 + 1);
     }
 
     ctx.restore();
@@ -694,17 +826,21 @@ export function simEndCard(ctx, o, t) {
   ctx.fillStyle = '#bae6fd';
   ctx.fillText(o.nextEp || '▶ TẬP 02: LỐC XOÁY 3D', x + 20 + halfW / 2, pillY + pillH / 2 + 1);
 
-  // Right pill: STEM Kit / Book / Sponsor Ready Funnel
+  // Right pill: STEM Kit / Book / Sponsor Ready Funnel (or Facebook Save CTA under ?preset=fb)
+  const fbMode = isFbPreset(o);
   drawGlassBox(ctx, x + 36 + halfW, pillY, halfW, pillH, 20, {
-    fill: 'rgba(52,211,153,0.16)',
-    border: 'rgba(52,211,153,0.55)',
+    fill: fbMode ? 'rgba(250,204,21,0.18)' : 'rgba(52,211,153,0.16)',
+    border: fbMode ? 'rgba(250,204,21,0.70)' : 'rgba(52,211,153,0.55)',
     lw: 1.4,
     shadow: 0,
   });
-  const sz3 = fitFont(ctx, o.monetizeSlot || 'SỔ TAY KHOA HỌC 3D · LINK BIO', halfW - 20, 20, 800, 15, UI);
+  const rightTxt = fbMode
+    ? (o.fbSaveSlot || 'LƯU LẠI ĐỂ KIỂM TRA · XEM GHIM')
+    : (o.monetizeSlot || 'SỔ TAY KHOA HỌC 3D · LINK BIO');
+  const sz3 = fitFont(ctx, rightTxt, halfW - 20, 20, 800, 15, UI);
   ctx.font = `800 ${sz3}px ${UI}`;
-  ctx.fillStyle = '#a7f3d0';
-  ctx.fillText(o.monetizeSlot || 'SỔ TAY KHOA HỌC 3D · LINK BIO', x + 36 + halfW + halfW / 2, pillY + pillH / 2 + 1);
+  ctx.fillStyle = fbMode ? '#fef08a' : '#a7f3d0';
+  ctx.fillText(rightTxt, x + 36 + halfW + halfW / 2, pillY + pillH / 2 + 1);
 
   ctx.restore();
 }

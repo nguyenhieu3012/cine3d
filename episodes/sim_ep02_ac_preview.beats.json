@@ -1,0 +1,55 @@
+{
+  "id": "sim_ep02_ac_preview",
+  "channel": "sim",
+  "pack": "sim",
+  "title": "Bật điều hòa 26°C vẫn tốn điện gấp đôi?",
+  "mode": "shorts",
+  "music": "none",
+  "foley": "off",
+  "beats": [
+    {
+      "id": "s01",
+      "who": "narrator",
+      "spk": "NARRATOR",
+      "text": "Bật điều hòa 26 độ mà tiền điện vẫn tăng gấp đôi?",
+      "gap": 0.35
+    },
+    {
+      "id": "s02",
+      "who": "system",
+      "spk": "SYSTEM",
+      "text": "Kích hoạt chế độ mổ xẻ 3D dàn lạnh.",
+      "gap": 0.28,
+      "af": "highpass=f=300,lowpass=f=3400,acompressor=threshold=-16dB:ratio=4:attack=5:release=60,aecho=0.8:0.85:18:0.18"
+    },
+    {
+      "id": "s03",
+      "who": "narrator",
+      "spk": "NARRATOR",
+      "text": "Bên trong, lớp lưới lọc dày bụi đã chặn hơn nửa luồng gió lạnh.",
+      "gap": 0.28
+    },
+    {
+      "id": "s04",
+      "who": "narrator",
+      "spk": "NARRATOR",
+      "text": "Cộng thêm nắng xuyên qua kính, cảm biến không bao giờ thấy đủ mát.",
+      "gap": 0.28
+    },
+    {
+      "id": "s05",
+      "who": "narrator",
+      "spk": "NARRATOR",
+      "text": "Cục nóng ngoài trời buộc phải gồng hết công suất, ngốn 1.450 oát liên tục.",
+      "gap": 0.28
+    },
+    {
+      "id": "s06",
+      "who": "narrator",
+      "spk": "NARRATOR",
+      "text": "Chỉ cần rửa lưới lọc 2 tuần một lần, tiền điện giảm ngay gần một nửa.",
+      "gap": 0.28
+    }
+  ],
+  "sfx": []
+}

@@ -34,7 +34,8 @@ import sfx_lib
 CREDIT_MARGIN = 1.035   # ElevenLabs bills about one credit per character; 3.5 % on top for the estimate
 # ElevenLabs voice ids per library speaker (what the channel pages state). A `voices` map per channel in pipeline/channels.json wins over this table; pitch / phone / echo stay in the mix, never in the request.
 VOICES = {'trada': {'TÈO': 'VOICE_ID_TEO', 'BÍP': 'VOICE_ID_BIP', 'MẸ': 'VOICE_ID_MOM', 'CHỦ QUÁN': 'VOICE_ID_MOM', 'KHÁCH': 'VOICE_ID_TEO', 'GPT': 'VOICE_ID_GPT', 'BẠN': 'VOICE_ID_FRIEND'},
-          'goat': {'RON': 'VOICE_ID_RON', 'LEO': 'VOICE_ID_LEO'}}
+          'goat': {'RON': 'VOICE_ID_RON', 'LEO': 'VOICE_ID_LEO'},
+          'sim': {'NARRATOR': 'VOICE_ID_SIM_NARRATOR', 'SYSTEM': 'VOICE_ID_SIM_SYSTEM'}}
 def norm(t): return re.sub(r'\s+', ' ', unicodedata.normalize('NFC', str(t if t is not None else '')).replace('…', '...').strip().lower())
 def fold(t): return re.sub(r'\s+', ' ', ''.join(c for c in unicodedata.normalize('NFD', str(t).lower().replace('đ', 'd')) if not unicodedata.combining(c))).strip()
 def opt(name, default=None):
@@ -76,7 +77,8 @@ if cmd == 'record':   # 23/11 credit lock (rules 2 trada, or any Gemini Studio w
     _is_goat_cli = '--channel' in sys.argv and sys.argv[sys.argv.index('--channel') + 1:][:1] == ['goat']
     _trada_v2 = (isinstance(B, dict) and int(B.get('rules') or 0) >= 2) or bool(_st and _st.get('channel') == 'trada')
     _allow_goat_bypass = _is_goat_cli and not _trada_v2
-    _need_lock = (rules2.rules_version(B, _st, rules2.cli_rules()) == 2 and not _allow_goat_bypass) or bool(_st and _st.get('workflow') == 'gemini')
+    _is_sim = (isinstance(B, dict) and (B.get('pack') == 'sim' or B.get('channel') == 'sim')) or bool(_st and _st.get('channel') == 'sim')
+    _need_lock = (rules2.rules_version(B, _st, rules2.cli_rules()) == 2 and not _allow_goat_bypass) or bool(_st and _st.get('workflow') == 'gemini') or _is_sim
     if _need_lock:
         _ok, _mode, _why = rules2.voice_unlocked(ID)
         if not _ok:

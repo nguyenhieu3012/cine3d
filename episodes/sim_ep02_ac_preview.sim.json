@@ -1,0 +1,84 @@
+{
+  "id": "sim_ep02_ac_preview",
+  "title": "Bật điều hòa 26°C vẫn tốn điện gấp đôi?",
+  "brand": "PHÒNG MÔ PHỎNG 3D · TẬP 02",
+  "fbHook": "BẬT 26°C VẪN TỐN ĐIỆN GẤP ĐÔI? XEM BÊN TRONG DÀN LẠNH!",
+  "fbHookEnd": 6.2,
+  "mode": "shorts",
+  "sim": "ac_thermal",
+  "fps": 30,
+  "ss": 0.72,
+  "msaa": 1,
+  "cxWorld": -0.22,
+  "cyWorld": 0.12,
+  "cubeOpts": {
+    "size": [2.85, 2.30, 2.85],
+    "clamps": true,
+    "glass": true,
+    "brandPlaque": "PHÒNG MÔ PHỎNG 3D",
+    "human": {
+      "pos": [-0.82, 0.06, 0.68],
+      "height": 0.84,
+      "yaw": 0.55
+    }
+  },
+  "keyframes": [
+    { "t": 0.0,  "yaw": -0.60, "pitch": 0.34, "zoom": 0.78, "xOff": 0.00, "yOff": -0.02, "explode": 0.0,  "dust": 0.05, "sunHeat": 0.12, "load": 0.30 },
+    { "t": 4.2,  "yaw": -0.44, "pitch": 0.32, "zoom": 0.82, "xOff": 0.00, "yOff": -0.02, "explode": 0.0,  "dust": 0.15, "sunHeat": 0.95, "load": 0.62 },
+    { "t": 7.0,  "yaw": -0.24, "pitch": 0.24, "zoom": 0.94, "xOff": 0.12, "yOff": -0.14, "explode": 0.96, "dust": 0.98, "sunHeat": 0.90, "load": 0.96 },
+    { "t": 11.5, "yaw": -0.34, "pitch": 0.25, "zoom": 0.96, "xOff": 0.08, "yOff": -0.14, "explode": 1.00, "dust": 1.00, "sunHeat": 0.85, "load": 1.00 },
+    { "t": 14.8, "yaw": -0.76, "pitch": 0.30, "zoom": 0.84, "xOff": -0.06, "yOff": -0.04, "explode": 0.22, "dust": 0.92, "sunHeat": 0.85, "load": 1.00 },
+    { "t": 18.0, "yaw": -0.58, "pitch": 0.34, "zoom": 0.80, "xOff": 0.00, "yOff": -0.02, "explode": 0.0,  "dust": 0.05, "sunHeat": 0.12, "load": 0.32 }
+  ],
+  "totalSteps": 4,
+  "clocks": [
+    { "t0": 0.0,  "t1": 4.2,  "label": "26°C · LỌC SẠCH" },
+    { "t0": 4.2,  "t1": 11.5, "label": "MỔ XẺ 3D · BẨN" },
+    { "t0": 11.5, "t1": 15.2, "label": "QUÁ TẢI 100%" },
+    { "t0": 15.2, "t1": 18.0, "label": "TIẾT KIỆM 40%" }
+  ],
+  "hudBeats": [
+    {
+      "t0": 0.0, "step": 1, "theme": "cyan",
+      "left": { "value": "26°C", "sub": "Mức ai cũng tin" },
+      "right": { "value": "450 W", "sub": "Khi lọc sạch bụi" }
+    },
+    {
+      "t0": 4.5, "step": 2, "theme": "amber",
+      "left": { "value": "LỌC BẨN", "sub": "Chặn 60% luồng gió" },
+      "right": { "value": "NẮNG GẮT", "sub": "Nhiệt lọt qua kính" }
+    },
+    {
+      "t0": 10.5, "step": 3, "theme": "crimson",
+      "left": { "value": "1.450 W", "sub": "Cục nóng gồng 100%" },
+      "right": { "value": "GẤP ĐÔI", "sub": "Hóa đơn tiền điện" }
+    },
+    {
+      "t0": 15.0, "step": 4, "theme": "emerald",
+      "kicker": "CÂU ĐỐ PHÒNG MÔ PHỎNG",
+      "fullTitle": "BAO LÂU BẠN RỬA LƯỚI LỌC 1 LẦN?"
+    }
+  ],
+  "callouts": [
+    { "kind": "pointer", "t0": 1.0,  "t1": 4.2,  "tx": 465, "ty": 725, "x": 215, "y": 530, "text": "GIÓ LẠNH 26°C LƯU THÔNG", "theme": "cyan", "size": 19 },
+    { "kind": "pointer", "t0": 5.8,  "t1": 10.4, "tx": 448, "ty": 858, "x": 230, "y": 505, "text": "MÀNG LỌC BỤI TẮC NGHẼN!", "theme": "amber", "size": 20 },
+    { "kind": "gauge",   "t0": 8.0,  "t1": 14.8, "x": 524, "y": 1245, "label": "CÔNG SUẤT MÁY NÉN", "v0": 450, "v1": 1450, "unit": "W", "f0": 0.28, "f1": 0.98, "ramp": 3.4 },
+    { "kind": "vs",      "t0": 15.2, "t1": 17.8, "x": 54,  "y": 1278, "left": "✓ RỬA LỌC · 450W", "right": "✕ ĐỂ BẨN · 1.450W" }
+  ],
+  "lines": [
+    { "id": "s01", "who": "narrator", "text": "Bật điều hòa 26 độ mà tiền điện vẫn tăng gấp đôi?" },
+    { "id": "s02", "who": "system",   "text": "Kích hoạt chế độ mổ xẻ 3D dàn lạnh." },
+    { "id": "s03", "who": "narrator", "text": "Bên trong, lớp lưới lọc dày bụi đã chặn hơn nửa luồng gió lạnh." },
+    { "id": "s04", "who": "narrator", "text": "Cộng thêm nắng xuyên qua kính, cảm biến không bao giờ thấy đủ mát." },
+    { "id": "s05", "who": "narrator", "text": "Cục nóng ngoài trời buộc phải gồng hết công suất, ngốn 1.450 oát liên tục." },
+    { "id": "s06", "who": "narrator", "text": "Chỉ cần rửa lưới lọc 2 tuần một lần, tiền điện giảm ngay gần một nửa." }
+  ],
+  "dur": 18.0,
+  "endCard": {
+    "t0": 15.2,
+    "line1": "BÌNH LUẬN LẦN CUỐI BẠN RỬA LỌC · MẸO TIẾT KIỆM Ở GHIM",
+    "nextEp": "▶ TẬP 03: THANG MÁY ĐỨT CÁP",
+    "monetizeSlot": "SỔ TAY KHOA HỌC 3D · LINK BIO",
+    "fbSaveSlot": "LƯU LẠI ĐỂ KIỂM TRA · XEM GHIM"
+  }
+}

@@ -77,6 +77,41 @@
         "posted":        {"who": "channel manager", "agent": "goatbeef-channel-manager", "model": "sonnet", "effort": "low", "brief": "post"},
         "ledger":        {"who": "machine (ledger.py) + driver writes one 'learned' line", "agent": null, "model": "haiku", "effort": "low", "brief": "numbers-72h"}
       }
+    },
+    "sim": {
+      "name": "PHÒNG MÔ PHỎNG 3D",
+      "voices": {"NARRATOR": "VOICE_ID_SIM_NARRATOR", "SYSTEM": "VOICE_ID_SIM_SYSTEM"},
+      "language": "Vietnamese",
+      "audience": "Vietnam, 18-45 (General Audience — COPPA-safe)",
+      "platforms": ["facebook", "youtube", "tiktok"],
+      "paused_platforms": {},
+      "house_rules": "~/nguyenhieu3012/Brain/03 Projects/PhongMoPhong3D/master-blueprint-a-to-z.md",
+      "state_file": "~/nguyenhieu3012/Brain/03 Projects/PhongMoPhong3D/current-state.md",
+      "idea_agent": "gemini-pro",
+      "script_agent": "gemini-pro",
+      "script_gate_agent": "gemini-pro-blind",
+      "facts_agent": "gemini-pro-facts",
+      "episode_gate_agent": "gemini-pro-multimodal",
+      "builder_agent": "gemini-flash",
+      "voice_agent": "elevenlabs-locked",
+      "posting_agent": "owner-manual",
+      "ledger_channel": "phongmophong3d",
+      "ledger_tags_required": ["episode_id", "engine", "sim_module", "pillar", "hook_type"],
+      "steps": {
+        "card":          {"who": "Writers' Room (pro) proposes 3 takes, owner picks", "agent": "gemini-pro", "model": "pro", "effort": "medium", "brief": "idea"},
+        "treatment":     {"who": "driver", "agent": null, "model": null, "effort": null, "brief": null},
+        "script":        {"who": "driver + scaffold_sim.py (COPPA lint clean)", "agent": "gemini-pro", "model": "pro", "effort": "high", "brief": "script"},
+        "script_gate":   {"who": "blind pro gate + ElevenLabs credit quote (STOP for owner)", "agent": "gemini-pro-blind", "model": "pro", "effort": "high", "brief": "script-gate"},
+        "voice":         {"who": "ElevenLabs voice.py record ONLY after credit_owner OK", "agent": "elevenlabs-locked", "model": "flash_lite", "effort": "low", "brief": "voice"},
+        "audio":         {"who": "voice.py build (-14 LUFS + optional SYSTEM FFmpeg FX)", "agent": "elevenlabs-locked", "model": "flash_lite", "effort": "low", "brief": "voice"},
+        "picture":       {"who": "100% code-driven 3D animation (packs/sim/sims_lib.js + scaffold_sim.py)", "agent": "gemini-flash", "model": "flash", "effort": "medium", "brief": "build"},
+        "driver_review": {"who": "driver", "agent": null, "model": null, "effort": null, "brief": "fix-list"},
+        "render":        {"who": "sim_export.py (< 20 MB YT + ?preset=fb + 3 Carousel slides)", "agent": "gemini-flash", "model": "flash", "effort": "medium", "brief": "fix-list"},
+        "episode_gate":  {"who": "blind pro multimodal 6-door review on review_proxy.mp4", "agent": "gemini-pro-multimodal", "model": "pro", "effort": "medium", "brief": "episode-gate"},
+        "owner":         {"who": "owner (Hiếu)", "agent": null, "model": null, "effort": null, "brief": null},
+        "posted":        {"who": "owner manual upload after can-post PASS", "agent": "owner-manual", "model": null, "effort": null, "brief": "post"},
+        "ledger":        {"who": "driver logs 72h retention/shares/saves", "agent": null, "model": "flash_lite", "effort": "low", "brief": "numbers-72h"}
+      }
     }
   }
 }

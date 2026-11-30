@@ -35,7 +35,8 @@ JV = 3   # version of the judged-content hash of the script gate (v3 adds hook, 
 OKV = {'script_gate': 'PASS', 'facts': 'GO', 'driver_review': 'OK', 'render': ('OK', 'DONE'), 'episode_gate': 'PASS', 'owner': 'OK', 'animatic_owner': 'OK', 'credit_owner': 'OK'}
 TREATMENT_HEADINGS = ['About', 'Feelings', 'Cause chain', 'Tension curve', '0-3 s', '4-10 s', 'Last 15 s', 'Sound plan']
 CARD_REQ = {'trada': ['title', 'person', 'sum', 'recipient', 'first_frame', 'kind'],
-            'goat': ['title', 'claim', 'side', 'comment_ron', 'comment_leo', 'facts', 'kind']}
+            'goat': ['title', 'claim', 'side', 'comment_ron', 'comment_leo', 'facts', 'kind'],
+            'sim': ['title', 'pillar', 'sim_module', 'hook_question', 'facts', 'first_frame', 'kind']}
 ESTIMATED = re.compile(r'timing (was |is )?estimated|estimated (the )?timing|timing estimate|estimated from (the )?text', re.I)
 STALE_MSG = 'STALE (file changed since the verdict: re-ask only the changed points)'
 NUMBER = {s: i + 1 for i, s in enumerate(STEPS)}
@@ -684,7 +685,7 @@ def cmd_new(a):
     if not os.path.exists(e.state_path):
         ns = new_state(a.id, ch)
         if ch == 'trada': ns['rules'] = 2   # 23/11: a new Trà đá episode follows Master Blueprint v2.0 (goat and every old episode stay on rules 1)
-        if getattr(a, 'workflow', None) == 'gemini': ns['workflow'] = 'gemini'
+        if ch == 'sim' or getattr(a, 'workflow', None) == 'gemini': ns['workflow'] = 'gemini'
         save_state(ns); made.append(rel(e.state_path))
     print(f'created only the missing files: {", ".join(made)} (existing files are never overwritten); fill every required card field: {", ".join(CARD_REQ[ch])}\nnext: pipeline.py next {a.id}')
 def cmd_mix(a):
@@ -947,9 +948,9 @@ def main():
     if len(sys.argv) == 1: print(USAGE); sys.exit(2)
     if sys.argv[1] in ('-h', '--help', 'help'): print(USAGE); sys.exit(0)
     P = argparse.ArgumentParser(prog='pipeline.py', description=__doc__.split('\n')[0]); S = P.add_subparsers(dest='cmd', required=True)
-    p = S.add_parser('copy'); p.add_argument('id'); p.add_argument('new_id'); p.add_argument('--channel', choices=['trada', 'goat']); p.set_defaults(f=cmd_copy)
-    p = S.add_parser('new'); p.add_argument('id'); p.add_argument('--channel', required=True, choices=['trada', 'goat']); p.add_argument('--workflow', choices=['claude', 'gemini'], default='claude'); p.set_defaults(f=cmd_new)
-    p = S.add_parser('adopt'); p.add_argument('id'); p.add_argument('--channel', required=True, choices=['trada', 'goat']); p.add_argument('--workflow', choices=['claude', 'gemini'], default='claude'); p.add_argument('--rules', choices=['1', '2']); p.set_defaults(f=cmd_adopt)
+    p = S.add_parser('copy'); p.add_argument('id'); p.add_argument('new_id'); p.add_argument('--channel', choices=['trada', 'goat', 'sim']); p.set_defaults(f=cmd_copy)
+    p = S.add_parser('new'); p.add_argument('id'); p.add_argument('--channel', required=True, choices=['trada', 'goat', 'sim']); p.add_argument('--workflow', choices=['claude', 'gemini'], default='claude'); p.set_defaults(f=cmd_new)
+    p = S.add_parser('adopt'); p.add_argument('id'); p.add_argument('--channel', required=True, choices=['trada', 'goat', 'sim']); p.add_argument('--workflow', choices=['claude', 'gemini'], default='claude'); p.add_argument('--rules', choices=['1', '2']); p.set_defaults(f=cmd_adopt)
     p = S.add_parser('status'); p.add_argument('id'); p.add_argument('--run', action='store_true'); p.add_argument('--json', action='store_true'); p.set_defaults(f=cmd_status)
     p = S.add_parser('next'); p.add_argument('id'); p.add_argument('--json', action='store_true'); p.set_defaults(f=cmd_next)
     p = S.add_parser('brief'); p.add_argument('id'); p.add_argument('template'); p.set_defaults(f=cmd_brief)
@@ -957,7 +958,7 @@ def main():
     for o in ('--by', '--note', '--quote', '--mp4', '--platform', '--video-id', '--at', '--force'): p.add_argument(o)
     p.set_defaults(f=cmd_record)
     p = S.add_parser('can-post'); p.add_argument('id'); p.add_argument('--allow-forced', action='store_true'); p.add_argument('--json', action='store_true'); p.set_defaults(f=cmd_can_post)
-    p = S.add_parser('list'); p.add_argument('--channel', choices=['trada', 'goat']); p.add_argument('--json', action='store_true'); p.set_defaults(f=cmd_list)
+    p = S.add_parser('list'); p.add_argument('--channel', choices=['trada', 'goat', 'sim']); p.add_argument('--json', action='store_true'); p.set_defaults(f=cmd_list)
     p = S.add_parser('mix'); p.set_defaults(f=cmd_mix)
     a = P.parse_args()
     if hasattr(a, 'id'): valid_id(a.id)
