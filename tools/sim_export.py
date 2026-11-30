@@ -88,10 +88,11 @@ def render_chunked_mp4(ep_rel, out_mp4, dur, fps, audio_path=None, query='', chu
     if audio_path and os.path.exists(audio_path):
         ff_cmd += ['-i', os.path.abspath(audio_path), '-map', '0:v:0', '-map', '1:a:0', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-shortest']
     else:
-        ff_cmd += ['-an']
+        # Always include a clean silent stereo AAC track so Android/iOS/mobile players never reject audio-less MP4s
+        ff_cmd += ['-f', 'lavfi', '-t', f'{dur:.3f}', '-i', 'anullsrc=channel_layout=stereo:sample_rate=48000', '-map', '0:v:0', '-map', '1:a:0', '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-shortest']
 
     ff_cmd += [
-        '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow',
+        '-c:v', 'libx264', '-profile:v', 'main', '-level', '4.0', '-preset', 'slow',
         '-crf', '21', '-maxrate', f'{vid_max_kbps}k', '-bufsize', f'{buf_kbps}k',
         '-pix_fmt', 'yuv420p',
         '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
