@@ -54,7 +54,7 @@ function makeFilterTex(clogged = false) {
   return tex;
 }
 
-function makeTempDisplayTex(temp = 26) {
+function makeTempDisplayTex(label = 'COOL') {
   const cv = document.createElement('canvas');
   cv.width = 160; cv.height = 64;
   const c = cv.getContext('2d');
@@ -64,19 +64,19 @@ function makeTempDisplayTex(temp = 26) {
   c.lineWidth = 3;
   c.strokeRect(3, 3, 154, 58);
   c.fillStyle = '#38e8ff';
-  c.font = '900 38px Inter, Roboto, monospace';
+  c.font = '900 34px Inter, Roboto, monospace';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.fillText(`${temp}°C`, 80, 34);
+  c.fillText(String(label), 80, 34);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
 // ============================================================================
-// 1. AC_THERMAL — Split Air Conditioner Thermodynamics Cutaway (Ep 02 Showcase)
+// 1. AC_THERMAL — Split Air Conditioner Thermodynamics Cutaway (Ep 02 Full)
 // ============================================================================
-function buildAcThermal(content, size) {
+function buildAcThermal(content, size, simOpts = {}) {
   const [W, H, D] = size;
   const g = new THREE.Group();
   content.add(g);
@@ -236,7 +236,7 @@ function buildAcThermal(content, size) {
   const shellMain = new THREE.Mesh(new THREE.BoxGeometry(acW, acH, 0.05), casingMat);
   const tempLed = new THREE.Mesh(
     new THREE.PlaneGeometry(0.24, 0.095),
-    new THREE.MeshBasicMaterial({ map: makeTempDisplayTex(26) })
+    new THREE.MeshBasicMaterial({ map: makeTempDisplayTex(simOpts.ledText || 'COOL') })
   );
   tempLed.position.set(acW * 0.27, 0.02, 0.028);
   const louver = new THREE.Mesh(new THREE.BoxGeometry(acW * 0.86, 0.035, 0.055), new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.3 }));
@@ -391,6 +391,56 @@ function buildAcThermal(content, size) {
   const dustPts = new THREE.Points(dustGeo, dustMat);
   acGroup.add(dustPts);
 
+  // --- OUTDOOR HOT EXHAUST HEAT PLUME (90 orange-red heat particles blasting outward from condenser fan!) ---
+  const EXH_N = 90;
+  const exhPos = new Float32Array(EXH_N * 3);
+  const exhGeo = new THREE.BufferGeometry();
+  exhGeo.setAttribute('position', new THREE.BufferAttribute(exhPos, 3));
+  const exhMat = new THREE.PointsMaterial({
+    map: getDotTex(),
+    color: new THREE.Color('#ff7b29').multiplyScalar(1.45),
+    size: 0.088,
+    transparent: true,
+    opacity: 0.72,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const exhaustPts = new THREE.Points(exhGeo, exhMat);
+  outGroup.add(exhaustPts);
+
+  // --- OUTDOOR SHADE AWNING (Slides smoothly above outdoor condenser in Solution Box!) ---
+  const shadeRoof = new THREE.Mesh(
+    new THREE.BoxGeometry(0.66, 0.045, 0.82),
+    new THREE.MeshStandardMaterial({ color: '#34d399', emissive: '#059669', emissiveIntensity: 0.45, roughness: 0.3, metalness: 0.7 })
+  );
+  shadeRoof.position.set(0.06, 0.46, 0);
+  shadeRoof.rotation.z = -0.18;
+  shadeRoof.scale.set(0.01, 0.01, 0.01);
+  outGroup.add(shadeRoof);
+
+  // --- 3D INDOOR OSCILLATING ASSIST FAN (Appears smoothly in Solution Box to circulate cool air!) ---
+  const assistFan = new THREE.Group();
+  assistFan.position.set(rx0 + 0.56, 0.06, 0.58);
+  const afBase = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.04, 16), metalMat);
+  const afPole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.54, 10), metalMat);
+  afPole.position.y = 0.28;
+  const afHead = new THREE.Group();
+  afHead.position.y = 0.58;
+  const afRing = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.015, 10, 24), new THREE.MeshBasicMaterial({ color: '#34d399' }));
+  const afBlades = new THREE.Group();
+  for (let i = 0; i < 3; i++) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.14, 0.015), new THREE.MeshStandardMaterial({ color: '#38e8ff', emissive: '#0ea5e9', emissiveIntensity: 0.6 }));
+    const bg = new THREE.Group();
+    bg.rotation.z = (i / 3) * Math.PI * 2;
+    b.position.y = 0.075;
+    bg.add(b);
+    afBlades.add(bg);
+  }
+  afHead.add(afRing, afBlades);
+  assistFan.add(afBase, afPole, afHead);
+  assistFan.scale.setScalar(0.001);
+  g.add(assistFan);
+
   // Reusable colors
   const cCold = new THREE.Color('#38e8ff');
   const cMid = new THREE.Color('#fbbf24');
@@ -403,6 +453,8 @@ function buildAcThermal(content, size) {
     const dust = clamp(p.dust ?? 0, 0, 1);
     const sun = clamp(p.sunHeat ?? 0, 0, 1);
     const load = clamp(p.load ?? (0.32 + dust * 0.45 + sun * 0.42), 0.2, 1.0);
+    const fanAssist = clamp(p.fanAssist ?? 0, 0, 1);
+    const shade = clamp(p.shade ?? 0, 0, 1);
 
     // 1. Staggered 3-Layer Exploded Cutaway on Indoor AC (Lid swings UP -> Dirty Filter slides OUT -> Copper Coils glow behind!)
     frontShell.position.z = lerp(0.125, 0.48, exp);
@@ -509,6 +561,32 @@ function buildAcThermal(content, size) {
         dustPos[i * 3 + 2] = filterGroup.position.z + 0.04 + Math.sin(a * 0.8) * 0.05;
       }
       dustGeo.attributes.position.needsUpdate = true;
+    }
+
+    // 7. Outdoor Condenser Hot Heat Exhaust Plume (blasts outward horizontally from spinning fan!)
+    exhMat.opacity = clamp(0.25 + load * 0.65, 0, 0.92);
+    exhMat.color.copy(cMid).lerp(cHot, clamp((load - 0.35) / 0.65, 0, 1)).multiplyScalar(1.45);
+    for (let i = 0; i < EXH_N; i++) {
+      const u = ((t * lerp(0.55, 1.45, load) + i / EXH_N) % 1.0);
+      const ang = i * 2.39996 + t * 3.5;
+      const rad = lerp(0.05, 0.28 + u * 0.22, u);
+      exhPos[i * 3] = 0.28 + u * lerp(0.55, 1.05, load);
+      exhPos[i * 3 + 1] = 0.03 + Math.sin(ang) * rad + u * 0.14;
+      exhPos[i * 3 + 2] = 0.06 + Math.cos(ang) * rad;
+    }
+    exhGeo.attributes.position.needsUpdate = true;
+
+    // 8. Solution Box 3D Props: Outdoor Shade Awning + Indoor Oscillating Assist Fan
+    shadeRoof.visible = shade > 0.01;
+    if (shadeRoof.visible) {
+      shadeRoof.scale.set(shade, 1, shade);
+      shadeRoof.position.y = lerp(0.68, 0.44, shade);
+    }
+    assistFan.visible = fanAssist > 0.01;
+    if (assistFan.visible) {
+      assistFan.scale.setScalar(fanAssist);
+      afHead.rotation.y = -2.2 + Math.sin(t * 2.1) * 0.55;
+      afBlades.rotation.z = t * 18.0;
     }
   }
 

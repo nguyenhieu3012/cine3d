@@ -1,0 +1,83 @@
+{
+  "id": "sim_ep02_ac_bill",
+  "channel": "sim",
+  "pack": "sim",
+  "title": "Vì sao tiền điện điều hòa nhà bạn tăng gấp đôi?",
+  "mode": "shorts",
+  "music": "none",
+  "foley": "off",
+  "beats": [
+    {
+      "id": "s01",
+      "who": "narrator",
+      "spk": "NARRATOR",
+      "text": "Vì sao hóa đơn tiền điện nhà bạn tự nhiên tăng gấp đôi mỗi mùa nóng?",
+      "gap": 0.25
+    },
+    {
+      "id": "s02",
+      "who": "narrator",
+      "spk": "NARRATOR",
+      "text": "Thủ phạm nằm ở chiếc điều hòa — thứ mà hầu hết chúng ta đều hiểu sai cách làm mát.",
+      "gap": 0.22
+    },
+    {
+      "id": "s03",
+      "who": "narrator",
+      "spk": "NARRATOR",
+      "text": "Điều hòa không hề tạo ra hơi lạnh. Nó là cỗ máy hút sức nóng trong phòng rồi ném ra ngoài trời.",
+      "gap": 0.22
+    },
+    {
+      "id": "s04",
+      "who": "system",
+      "spk": "SYSTEM",
+      "text": "Mở lớp cắt 3D dàn lạnh.",
+      "gap": 0.2,
+      "af": "highpass=f=300,lowpass=f=3400,acompressor=threshold=-16dB:ratio=4:attack=5:release=60,aecho=0.8:0.85:18:0.18"
+    },
+    {
+      "id": "s05",
+      "who": "narrator",
+      "spk": "NARRATOR",
+      "text": "Trong ống đồng có dòng gas lỏng cực lạnh. Gặp khí nóng, gas sôi và bay hơi, hút trọn sức nóng mang đi — y hệt cảm giác mát lạnh khi xoa cồn lên tay.",
+      "gap": 0.22
+    },
+    {
+      "id": "s06",
+      "who": "narrator",
+      "spk": "NARRATOR",
+      "text": "Gas mang nhiệt chạy ra cục nóng ngoài trời. Chiếc máy nén ép chặt nó lên 75 độ C — nóng hơn trời hè — để quạt đẩy nhiệt ra ngoài rồi quay vòng lại.",
+      "gap": 0.22
+    },
+    {
+      "id": "s07",
+      "who": "narrator",
+      "spk": "NARRATOR",
+      "text": "Quạt trong phòng tốn điện rất ít. Tới 90% tiền điện thực ra bị đốt ở chiếc máy nén ngoài trời này.",
+      "gap": 0.22
+    },
+    {
+      "id": "s08",
+      "who": "narrator",
+      "spk": "NARRATOR",
+      "text": "Khi bạn tắt bật liên tục, để lưới lọc dày bụi hay cục nóng bí nắng — máy nén gồng hết công suất, đẩy nhà bạn lên bậc điện cao nhất nên hóa đơn gấp đôi.",
+      "gap": 0.22
+    },
+    {
+      "id": "s09",
+      "who": "narrator",
+      "spk": "NARRATOR",
+      "text": "Để giảm ngay 30 đến 40% tiền điện: đừng tắt bật liên tục trong 1 tiếng, bật thêm quạt gió nhẹ tản khí mát, rửa lưới lọc 2 tuần một lần và che mát cục nóng.",
+      "gap": 0.22
+    },
+    {
+      "id": "s10",
+      "who": "narrator",
+      "spk": "NARRATOR",
+      "text": "Nhà bạn có hay thấy mát là tắt điều hòa ngay không? Bình luận nhé!",
+      "gap": 0.2
+    }
+  ],
+  "sfx": []
+}
